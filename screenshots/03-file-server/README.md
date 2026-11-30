@@ -94,10 +94,53 @@ Get-ChildItem "\\DC01.rextech.local\Finance"
 - PowerShell Administration
 - Security Troubleshooting
 - Access Control Validation
-
 ## Technical Evidence
 
-Screenshots documenting file share configuration, permissions and access validation will be added following evidence collection.
+### 01 – File Server Share Configuration
+
+Centralised SMB shares configured on DC01 to provide departmental network resources.
+
+![File Server Shares](01-file-server-shares.png)
+
+### 02 – IT Share Permissions
+
+Security group-based share permissions configured for authorised IT personnel.
+
+![IT Share Permissions](02-it-share-permissions.png)
+
+### 03 – HR Share Permissions
+
+Departmental share permissions restricted to authorised HR security group members and administrators.
+
+![HR Share Permissions](03-hr-share-permissions.png)
+
+### 04 – Finance Share Permissions
+
+Finance share permissions configured using Active Directory security groups to restrict access to departmental resources.
+
+![Finance Share Permissions](04-finance-share-permissions.png)
+
+### 05 – NTFS Security Permissions
+
+Explicit NTFS permissions configured with inheritance disabled. Administrators and SYSTEM retain Full Control, while Finance users receive Modify permissions.
+
+![NTFS Permissions](05-ntfs-permissions.png)
+
+### 06 – Authorised Access Validation
+
+Successful access to a departmental Finance document through the mapped network drive on CLIENT01.
+
+![Authorised Access](06-file-server-authorised-access.png)
+
+### 07 – Unauthorised Access Validation
+
+Access to the restricted Webserver share was denied during testing from the Finance workstation session, demonstrating departmental access restrictions.
+
+![Access Denied](07-file-server-access-denied.png)
+
+---
+
+[Return to Project Overview](../../README.md)
 
 ## Project Outcome
 
