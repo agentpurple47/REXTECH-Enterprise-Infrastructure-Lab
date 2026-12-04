@@ -1,4 +1,3 @@
-
 # Security and Auditing
 
 ## Overview
@@ -7,7 +6,7 @@ This section documents the implementation, administration and validation of secu
 
 Security policies were configured to strengthen domain authentication, reduce password-related security risks and enable monitoring of account management and authentication events.
 
-A simulated account lockout incident was investigated and the affected account successfully recovered. A subsequent Group Policy drive mapping issue was investigated and documented.
+A simulated account lockout incident was investigated and resolved to demonstrate practical security troubleshooting, incident management and account recovery.
 
 ## Environment
 
@@ -71,6 +70,8 @@ Repeated unsuccessful authentication attempts triggered the configured account l
 
 ### Investigation
 
+The following investigation activities were performed:
+
 1. Identified the affected domain user.
 2. Reviewed Windows Security event logs on DC01.
 3. Located Event ID 4740 confirming the account lockout.
@@ -92,19 +93,13 @@ PowerShell was subsequently used to verify that the account was no longer locked
 
 Windows Security Event ID 4767 confirmed that the administrator had performed the account unlock operation.
 
-### Post-Recovery Validation
+### Post-Resolution Validation
 
 The affected user successfully authenticated on CLIENT01.
 
-The following checks were performed:
+The authenticated domain identity and workstation hostname were verified.
 
-- Verified the authenticated domain identity.
-- Confirmed the workstation hostname.
-- Successfully refreshed computer and user Group Policy.
-- Verified Active Directory security group membership.
-- Investigated missing departmental network drive mappings.
-
-Account recovery was successful. Full network resource restoration remains pending.
+A subsequent investigation identified an issue with departmental network drive mappings.
 
 ## Security Event Monitoring
 
@@ -113,87 +108,167 @@ Account recovery was successful. Full network resource restoration remains pendi
 | 4740 | A user account was locked out |
 | 4767 | A user account was unlocked |
 
-These events provided an audit trail supporting incident investigation and account recovery.
+These events provided an audit trail supporting incident investigation and resolution.
+
+---
+
+## Technical Evidence
+
+### 01 – Baseline Password Policy
+
+Initial domain password policy configuration before security hardening.
+
+![Baseline Password Policy](01-password-policy-before.png)
+
+### 02 – Hardened Password Policy
+
+Verification of strengthened password requirements and account lockout settings following Group Policy refresh.
+
+![Hardened Password Policy](02-password-policy-after.png)
+
+### 03 – Account Lockout Policy
+
+Configuration of account lockout threshold, duration and counter reset settings through Group Policy Management.
+
+![Account Lockout Policy](03-account-lockout-policy.png)
+
+### 04 – Advanced Audit Policy
+
+Verification of selected authentication and account management audit settings.
+
+![Advanced Audit Policy](04-advanced-audit-policy.png)
+
+### 05 – Account Lockout Event
+
+Windows Security Event ID 4740 identifying the affected domain user and originating workstation.
+
+![Account Lockout Event 4740](05-account-lockout-event-4740.png)
+
+### 06 – Account Lockout Verification
+
+PowerShell verification of the affected user's account lockout status and failed password attempt count.
+
+![Account Lockout Verification](06-account-lockout-verification.png)
+
+### 07 – Administrative Account Recovery
+
+Account unlock performed through Active Directory Users and Computers.
+
+![Active Directory Account Unlock](07-active-directory-account-unlock.png)
+
+### 08 – Account Unlock Verification
+
+PowerShell verification confirming that the affected account was no longer locked.
+
+![Account Unlock Verification](08-account-unlock-verification.png)
+
+### 09 – Account Unlock Audit Event
+
+Windows Security Event ID 4767 confirming the administrative account unlock operation.
+
+![Account Unlock Event 4767](09-account-unlock-event-4767.png)
+
+### 10 – User Recovery Validation
+
+Successful domain authentication, Group Policy refresh and workstation identity verification on CLIENT01.
+
+![User Recovery Validation](10-user-recovery-validation.png)
+
+---
 
 ## Post-Recovery Incident Investigation
 
-### Incident Description
+Following successful administrative account recovery, the affected user regained access to CLIENT01.
 
-Following successful administrative account recovery, the affected user regained access to CLIENT01. However, departmental network drives were no longer mapped.
+However, departmental network drives were no longer mapped.
 
-- Affected user: REXTECH\jcarter
-- Affected workstation: CLIENT01
-- Domain controller: DC01
-- Affected resources: IT and Webserver network drives
-- Incident type: Group Policy drive mapping failure
+### Incident Details
 
-### Investigation and Fault Isolation
+| Component | Details |
+|---|---|
+| Affected User | REXTECH\jcarter |
+| Workstation | CLIENT01 |
+| Domain Controller | DC01 |
+| Affected Resources | IT and Webserver network drives |
+| Incident Type | Group Policy drive mapping failure |
 
-The following diagnostic activities were performed:
+### Troubleshooting Activities
 
-1. Verified domain authentication using whoami.
-2. Confirmed the workstation identity using hostname.
-3. Refreshed Group Policy using gpupdate /force.
-4. Confirmed missing drive mappings using net use.
-5. Verified security group membership using whoami /groups.
-6. Investigated applied user policies using gpresult.
-7. Validated DNS resolution and SMB connectivity using Test-NetConnection.
+- Verified successful domain authentication using whoami.
+- Confirmed workstation identity using hostname.
+- Executed computer and user Group Policy refresh.
+- Used net use to identify missing network drive mappings.
+- Verified Active Directory security group membership.
+- Confirmed membership of GG-IT-Users.
+- Investigated applied Group Policies using gpresult.
+- Confirmed successful DNS resolution.
+- Verified TCP connectivity to DC01 over SMB port 445.
 
-### Findings
+### Network Connectivity Results
 
-The affected user retained membership of the GG-IT-Users Active Directory security group.
+| Component | Result |
+|---|---|
+| Domain Controller IP | 192.168.10.10 |
+| Client IP | 192.168.10.20 |
+| Destination Port | TCP 445 |
+| TCP Connectivity | Successful |
 
-Group Policy Results confirmed that no user GPOs were applied. The expected GPO-Users-Drive-Mapping policy was absent from the applied policy list.
+### Preliminary Findings
 
-Network connectivity testing confirmed:
+Group Policy Results confirmed that no user Group Policy Objects were applied during the affected session.
 
-- Domain controller IP: 192.168.10.10
-- Client IP: 192.168.10.20
-- Destination port: TCP 445
-- DNS resolution: Successful
-- TCP connectivity: Successful
+The expected GPO-Users-Drive-Mapping policy was absent from the applied policy list.
 
-### Preliminary Root Cause
+Security group membership, DNS resolution and SMB connectivity were successfully verified.
 
-The absence of the expected applied user Group Policy was identified as the likely explanation for the missing network drive mappings.
-
-The underlying reason for the policy not being applied requires further investigation.
-
-Testing was temporarily suspended due to insufficient physical host storage capacity.
-
-No causal relationship between the storage limitation and the Group Policy issue has been established.
+The missing applied user Group Policy was identified as the likely explanation for the absent network drive mappings. The underlying reason for the policy not being applied requires further investigation.
 
 ### Incident Status
 
 | Component | Status |
 |---|---|
-| Account unlock | Successful |
-| Domain authentication | Successful |
-| Workstation access | Restored |
-| Security group membership | Verified |
-| DNS resolution | Successful |
-| SMB connectivity | Successful |
-| Group Policy drive mapping | Under investigation |
-| Direct file share access | Pending validation |
+| Account Unlock | Successful |
+| Domain Authentication | Successful |
+| Workstation Access | Restored |
+| Security Group Membership | Verified |
+| DNS Resolution | Successful |
+| SMB Connectivity | Successful |
+| Group Policy Drive Mapping | Under Investigation |
+| Direct File Share Access | Pending Validation |
+
+### Infrastructure Limitation
+
+Further troubleshooting was temporarily suspended due to insufficient physical host storage capacity.
+
+Additional storage capacity is planned to support continued virtual infrastructure testing and future lab expansion.
+
+---
 
 ## Administrative Commands
 
 ```powershell
-Get-ADDefaultDomainPasswordPolicy
+Get-ADDefaultDomainPasswordPolicy | Format-List
 
 gpupdate /force
 
 auditpol /get /category:*
 
-Get-ADUser -Identity jcarter -Properties LockedOut,BadPwdCount
+auditpol /get /subcategory:"Credential Validation"
+
+auditpol /get /subcategory:"User Account Management"
+
+auditpol /get /subcategory:"Kerberos Authentication Service"
+
+Get-ADUser jcarter -Properties LockedOut,BadPwdCount |
+Select-Object Name,SamAccountName,LockedOut,BadPwdCount
 
 whoami
+
+whoami /groups
 
 hostname
 
 net use
-
-whoami /groups
 
 gpresult /r /scope user
 
@@ -207,9 +282,10 @@ Test-NetConnection DC01.rextech.local -Port 445
 - Enabled advanced authentication auditing.
 - Improved visibility into account management events.
 - Investigated a simulated authentication incident.
-- Restored domain authentication through controlled account recovery.
-- Identified a subsequent Group Policy issue through structured troubleshooting.
-- Documented outstanding technical issues and infrastructure constraints.
+- Successfully performed administrative account recovery.
+- Restored domain authentication and workstation access.
+- Investigated a subsequent Group Policy drive mapping incident.
+- Documented outstanding issues and infrastructure limitations.
 
 ## Technical Skills Demonstrated
 
@@ -225,97 +301,11 @@ Test-NetConnection DC01.rextech.local -Port 445
 - Security Incident Investigation
 - Root Cause Analysis
 - Account Recovery
-- Post-Recovery Validation
+- Group Policy Troubleshooting
 - DNS and SMB Connectivity Testing
 - Structured Fault Isolation
+- Technical Incident Documentation
 - Infrastructure Resource Management
-- Technical Documentation
-
-## Technical Evidence
-
-### 01 – Baseline Password Policy
-
-Original domain password policy before security hardening.
-
-![Baseline Password Policy](01-password-policy-baseline.png)
-
-### 02 – Hardened Password Policy
-
-Updated domain password requirements verified using PowerShell.
-
-![Hardened Password Policy](02-password-policy-hardened.png)
-
-### 03 – Account Lockout Policy
-
-Configured account lockout threshold, duration and reset interval.
-
-![Account Lockout Policy](03-account-lockout-policy.png)
-
-### 04 – Baseline Audit Policy
-
-Initial security auditing configuration before implementation.
-
-![Baseline Audit Policy](04-audit-policy-baseline.png)
-
-### 05 – Advanced Audit Policy
-
-Successful implementation of selected authentication and account management audit settings.
-
-![Advanced Audit Policy](05-audit-policy-enabled.png)
-
-### 06 – Account Lockout Event
-
-Windows Security Event ID 4740 identifying the affected user and originating workstation.
-
-![Event ID 4740](06-event-4740-account-lockout.png)
-
-### 07 – Account Lockout Validation
-
-PowerShell verification of account lockout status and failed password attempt count.
-
-![Account Lockout Validation](07-account-lockout-validation.png)
-
-### 08 – Administrative Account Recovery
-
-Account unlock performed through Active Directory Users and Computers.
-
-![Account Unlock](08-ad-account-unlock.png)
-
-### 09 – Account Unlock Event
-
-Windows Security Event ID 4767 confirming the administrative account unlock operation.
-
-![Event ID 4767](09-event-4767-account-unlock.png)
-
-### 10 – User Recovery Validation
-
-Successful workstation login, domain identity verification and Group Policy refresh.
-
-![User Recovery Validation](10-user-recovery-validation.png)
-
-### 11 – Drive Mapping Incident
-
-PowerShell output confirming missing departmental network drive mappings.
-
-![Drive Mapping Incident](11-drive-mapping-incident.png)
-
-### 12 – Security Group Validation
-
-Verification of the affected user's IT security group membership.
-
-![Security Group Validation](12-security-group-validation.png)
-
-### 13 – Group Policy Troubleshooting
-
-Group Policy Results identifying the absence of applied user GPOs.
-
-![Group Policy Troubleshooting](13-gpo-troubleshooting.png)
-
-### 14 – SMB Connectivity Validation
-
-Successful DNS resolution and TCP port 445 connectivity between CLIENT01 and DC01.
-
-![SMB Connectivity Validation](14-smb-connectivity-validation.png)
 
 ## Production Considerations
 
@@ -323,22 +313,15 @@ This implementation was performed in a controlled virtual lab environment.
 
 A production deployment should additionally consider:
 
-- Compromised-password screening.
 - Multifactor authentication where supported.
+- Compromised-password screening.
 - Centralised security log collection.
+- Security Information and Event Management (SIEM).
 - Automated security alerting.
 - Privileged account management.
-- Regular security policy reviews.
-- Infrastructure capacity monitoring.
 - Organisation-specific security requirements.
-
-## Future Improvements
-
-- Resolve the outstanding Group Policy drive mapping issue.
-- Validate direct file share access.
-- Confirm complete network resource restoration.
-- Expand physical host storage capacity.
-- Implement centralised security monitoring.
+- Infrastructure capacity monitoring.
+- Formal incident management procedures.
 
 ---
 
