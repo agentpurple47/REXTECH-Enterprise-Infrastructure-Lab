@@ -219,7 +219,7 @@ Group Policy Results confirmed that no user Group Policy Objects were applied du
 
 The expected GPO-Users-Drive-Mapping policy was absent from the applied policy list.
 
-Security group membership, DNS resolution and SMB connectivity were successfully verified.
+Security group membership, DNS resolution and TCP connectivity to the SMB service on port 445 were successfully verified. Direct access to the affected network shares requires further validation.
 
 The missing applied user Group Policy was identified as the likely explanation for the absent network drive mappings. The underlying reason for the policy not being applied requires further investigation.
 
