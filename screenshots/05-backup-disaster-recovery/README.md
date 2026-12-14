@@ -292,7 +292,7 @@ recovery test document.
 
 Successful opening of the Finance test document from CLIENT01.
 
-![Client Recovery File Access](02-client-recovery-file-access.webp)
+![Client Recovery File Access](02-finance-recovery-test-client-access.webp)
 
 ---
 
